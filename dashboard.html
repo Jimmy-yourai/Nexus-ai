@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NexusAI Dashboard</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="../css/dashboard.css"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>"/>
+</head>
+<body>
+
+<div class="dashboard">
+  <!-- OVERLAY -->
+  <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <a href="../index.html" class="sidebar-logo">
+      <div class="logo-icon">⚡</div>
+      NexusAI
+    </a>
+
+    <div class="sidebar-section">
+      <span class="sidebar-label">Main</span>
+      <div class="nav-link active" data-page="home" onclick="showTool('home')">
+        <span class="icon">🏠</span> Home
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <span class="sidebar-label">AI Tools</span>
+      <div class="nav-link" data-page="chat" onclick="showTool('chat')">
+        <span class="icon">💬</span> AI Chat
+      </div>
+      <div class="nav-link" data-page="code" onclick="showTool('code')">
+        <span class="icon">💻</span> Code Assistant
+      </div>
+      <div class="nav-link" data-page="writer" onclick="showTool('writer')">
+        <span class="icon">✍️</span> AI Writer
+      </div>
+      <div class="nav-link" data-page="translate" onclick="showTool('translate')">
+        <span class="icon">🌐</span> Translator
+      </div>
+      <div class="nav-link" data-page="summarize" onclick="showTool('summarize')">
+        <span class="icon">📄</span> Summarizer
+      </div>
+      <div class="nav-link" data-page="image" onclick="showTool('image')">
+        <span class="icon">🖼️</span> Image Analyzer
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div style="color:var(--text2);font-weight:600;margin-bottom:4px;">NexusAI v1.0</div>
+      Powered by Google Gemini<br/>
+      Built by Jamshaid · Pakistan 🇵🇰
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+        <span class="topbar-title" id="topbar-title">Welcome to NexusAI</span>
+      </div>
+      <div class="topbar-actions">
+        <a href="../index.html" class="btn btn-ghost" style="padding:8px 16px;font-size:13px;">← Home</a>
+      </div>
+    </div>
+
+    <!-- TOOL AREA -->
+    <div class="tool-area" id="tool-area">
+
+      <!-- HOME / WELCOME -->
+      <div class="tool-panel active" id="panel-home">
+        <div class="welcome">
+          <div>
+            <div class="badge badge-cyan" style="margin-bottom:16px;">✦ All AI Tools Ready</div>
+            <h1>What can I help<br/><span class="gradient-text">you with today?</span></h1>
+            <p>Choose a tool from the sidebar or click below to get started instantly.</p>
+          </div>
+          <div class="welcome-grid">
+            <div class="welcome-card" onclick="showTool('chat')">
+              <span class="wc-icon">💬</span>
+              <h3>AI Chat</h3>
+              <p>Ask anything, get smart answers</p>
+            </div>
+            <div class="welcome-card" onclick="showTool('code')">
+              <span class="wc-icon">💻</span>
+              <h3>Code Assistant</h3>
+              <p>Write, debug & explain code</p>
+            </div>
+            <div class="welcome-card" onclick="showTool('writer')">
+              <span class="wc-icon">✍️</span>
+              <h3>AI Writer</h3>
+              <p>Create any content instantly</p>
+            </div>
+            <div class="welcome-card" onclick="showTool('translate')">
+              <span class="wc-icon">🌐</span>
+              <h3>Translator</h3>
+              <p>Translate to 100+ languages</p>
+            </div>
+            <div class="welcome-card" onclick="showTool('summarize')">
+              <span class="wc-icon">📄</span>
+              <h3>Summarizer</h3>
+              <p>Summarize text or PDFs</p>
+            </div>
+            <div class="welcome-card" onclick="showTool('image')">
+              <span class="wc-icon">🖼️</span>
+              <h3>Image Analyzer</h3>
+              <p>Analyze & describe images</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAT -->
+      <div class="tool-panel" id="panel-chat">
+        <div class="tool-header-bar">
+          <div>
+            <div class="tool-title">💬 AI Chat</div>
+            <div class="tool-desc">Have a natural conversation with NexusAI</div>
+          </div>
+          <button class="clear-chat" onclick="clearChat()">Clear Chat</button>
+        </div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-input-area">
+          <textarea class="chat-input" id="chat-input" placeholder="Type your message... (Shift+Enter for new line)" rows="1" onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
+          <button class="send-btn" id="chat-send" onclick="sendChat()">➤</button>
+        </div>
+      </div>
+
+      <!-- CODE -->
+      <div class="tool-panel" id="panel-code">
+        <div class="tool-header-bar">
+          <div>
+            <div class="tool-title">💻 Code Assistant</div>
+            <div class="tool-desc">Write, debug, explain or optimize code in any language</div>
+          </div>
+          <button class="clear-chat" onclick="clearOutput('code-output')">Clear</button>
+        </div>
+        <div style="display:flex;gap:12px;margin-bottom:8px;flex-wrap:wrap;">
+          <select class="input" id="code-lang" style="width:auto;flex:0 0 auto;">
+            <option value="Python">Python</option>
+            <option value="JavaScript">JavaScript</option>
+            <option value="TypeScript">TypeScript</option>
+            <option value="HTML/CSS">HTML/CSS</option>
+            <option value="Java">Java</option>
+            <option value="C++">C++</option>
+            <option value="C#">C#</option>
+            <option value="PHP">PHP</option>
+            <option value="Go">Go</option>
+            <option value="Rust">Rust</option>
+            <option value="SQL">SQL</option>
+            <option value="Swift">Swift</option>
+            <option value="Kotlin">Kotlin</option>
+            <option value="Any">Any Language</option>
+          </select>
+          <select class="input" id="code-task" style="width:auto;flex:0 0 auto;">
+            <option value="Write code for">Write Code</option>
+            <option value="Debug this code:">Debug Code</option>
+            <option value="Explain this code:">Explain Code</option>
+            <option value="Optimize this code:">Optimize Code</option>
+            <option value="Add comments to this code:">Add Comments</option>
+            <option value="Convert this code to">Convert Code</option>
+          </select>
+        </div>
+        <textarea class="input" id="code-input" placeholder="Describe what code you want, or paste your code here..." rows="5"></textarea>
+        <button class="btn btn-primary" id="code-btn" onclick="runCode()" style="align-self:flex-start;margin-top:4px;">
+          Generate Code
+        </button>
+        <div class="output-box markdown" id="code-output">
+          <span class="placeholder">Your generated code will appear here...</span>
+        </div>
+      </div>
+
+      <!-- WRITER -->
+      <div class="tool-panel" id="panel-writer">
+        <div class="tool-header-bar">
+          <div>
+            <div class="tool-title">✍️ AI Writer</div>
+            <div class="tool-desc">Generate any type of content instantly</div>
+          </div>
+          <button class="clear-chat" onclick="clearOutput('writer-output')">Clear</button>
+        </div>
+        <div style="display:flex;gap:12px;margin-bottom:8px;flex-wrap:wrap;">
+          <select class="input" id="writer-type" style="width:auto;flex:1;min-width:180px;">
+            <option value="blog post">Blog Post</option>
+            <option value="email">Email</option>
+            <option value="essay">Essay</option>
+            <option value="social media caption">Social Media Caption</option>
+            <option value="product description">Product Description</option>
+            <option value="cover letter">Cover Letter</option>
+            <option value="story">Short Story</option>
+            <option value="poem">Poem</option>
+            <option value="resume">Resume/CV</option>
+            <option value="ad copy">Ad Copy</option>
+            <option value="YouTube script">YouTube Script</option>
+            <option value="speech">Speech</option>
+          </select>
+          <select class="input" id="writer-tone" style="width:auto;flex:1;min-width:150px;">
+            <option value="Professional">Professional</option>
+            <option value="Casual">Casual</option>
+            <option value="Friendly">Friendly</option>
+            <option value="Formal">Formal</option>
+            <option value="Creative">Creative</option>
+            <option value="Persuasive">Persuasive</option>
+            <option value="Humorous">Humorous</option>
+          </select>
+        </div>
+        <textarea class="input" id="writer-input" placeholder="Describe what you want to write about..." rows="4"></textarea>
+        <button class="btn btn-primary" id="writer-btn" onclick="runWriter()" style="align-self:flex-start;margin-top:4px;">
+          Generate Content
+        </button>
+        <div class="output-box markdown" id="writer-output">
+          <span class="placeholder">Your generated content will appear here...</span>
+        </div>
+      </div>
+
+      <!-- TRANSLATE -->
+      <div class="tool-panel" id="panel-translate">
+        <div class="tool-header-bar">
+          <div>
+            <div class="tool-title">🌐 Translator</div>
+            <div class="tool-desc">Translate text between 100+ languages</div>
+          </div>
+          <button class="clear-chat" onclick="clearOutput('translate-output')">Clear</button>
+        </div>
+        <div style="display:flex;gap:12px;margin-bottom:8px;flex-wrap:wrap;">
+          <select class="input" id="from-lang" style="flex:1;min-width:150px;">
+            <option value="Auto-detect">Auto Detect</option>
+            <option value="English">English</option>
+            <option value="Urdu">Urdu اردو</option>
+            <option value="Arabic">Arabic العربية</option>
+            <option value="Hindi">Hindi हिन्दी</option>
+            <option value="French">French</option>
+            <option value="Spanish">Spanish</option>
+            <option value="German">German</option>
+            <option value="Chinese">Chinese</option>
+            <option value="Japanese">Japanese</option>
+            <option value="Turkish">Turkish</option>
+            <option value="Russian">Russian</option>
+            <option value="Portuguese">Portuguese</option>
+            <option value="Italian">Italian</option>
+            <option value="Korean">Korean</option>
+            <option value="Pashto">Pashto پښتو</option>
+            <option value="Persian">Persian فارسی</option>
+          </select>
+          <div style="display:flex;align-items:center;color:var(--text3);font-size:20px;padding:0 4px;">→</div>
+          <select class="input" id="to-lang" style="flex:1;min-width:150px;">
+            <option value="English">English</option>
+            <option value="Urdu">Urdu اردو</option>
+            <option value="Arabic">Arabic العربية</option>
+            <option value="Hindi">Hindi हिन्दी</option>
+            <option value="French">French</option>
+            <option value="Spanish">Spanish</option>
+            <option value="German">German</option>
+            <option value="Chinese">Chinese</option>
+            <option value="Japanese">Japanese</option>
+            <option value="Turkish">Turkish</option>
+            <option value="Russian">Russian</option>
+            <option value="Portuguese">Portuguese</option>
+            <option value="Italian">Italian</option>
+            <option value="Korean">Korean</option>
+            <option value="Pashto">Pashto پښتو</option>
+            <option value="Persian">Persian فارسی</option>
+          </select>
+        </div>
+        <textarea class="input" id="translate-input" placeholder="Enter text to translate..." rows="5"></textarea>
+        <button class="btn btn-primary" id="translate-btn" onclick="runTranslate()" style="align-self:flex-start;margin-top:4px;">
+          Translate
+        </button>
+        <div class="output-box" id="translate-output" style="font-size:16px;line-height:1.8;">
+          <span class="placeholder">Translation will appear here...</span>
+        </div>
+      </div>
+
+      <!-- SUMMARIZE -->
+      <div class="tool-panel" id="panel-summarize">
+        <div class="tool-header-bar">
+          <div>
+            <div class="tool-title">📄 Summarizer</div>
+            <div class="tool-desc">Summarize any text or uploaded PDF</div>
+          </div>
+          <button class="clear-chat" onclick="clearOutput('summarize-output')">Clear</button>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <button class="btn btn-surface" id="tab-text" onclick="switchTab('text')" style="font-size:13px;padding:8px 16px;">📝 Paste Text</button>
+          <button class="btn btn-ghost" id="tab-pdf" onclick="switchTab('pdf')" style="font-size:13px;padding:8px 16px;">📄 Upload PDF</button>
+        </div>
+
+        <div id="text-tab">
+          <textarea class="input" id="summarize-input" placeholder="Paste the text you want to summarize..." rows="7"></textarea>
+        </div>
+
+        <div id="pdf-tab" style="display:none;">
+          <div class="file-drop" id="pdf-drop" onclick="document.getElementById('pdf-file').click()" ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+            <input type="file" id="pdf-file" accept=".pdf,image/*" onchange="handleFileSelect(event)"/>
+            <span class="file-drop-icon">📂</span>
+            <p>Drop your PDF or image here, or click to browse</p>
+            <small>Supports PDF, PNG, JPG, JPEG, WEBP</small>
+            <div class="file-name" id="file-name-display"></div>
+          </div>
+        </div>
+
+        <select class="input" id="summary-length" style="margin-top:8px;width:auto;">
+          <option value="brief (3-5 bullet points)">Brief Summary (3-5 points)</option>
+          <option value="detailed with key sections">Detailed Summary</option>
+          <option value="executive summary in 2 paragraphs">Executive Summary</option>
+          <option value="bullet points with explanations">Bullet Points</option>
+        </select>
+
+        <button class="btn btn-primary" id="summarize-btn" onclick="runSummarize()" style="align-self:flex-start;margin-top:4px;">
+          Summarize
+        </button>
+        <div class="output-box markdown" id="summarize-output">
+          <span class="placeholder">Summary will appear here...</span>
+        </div>
+      </div>
+
+      <!-- IMAGE -->
+      <div class="tool-panel" id="panel-image">
+        <div class="tool-header-bar">
+          <div>
+            <div class="tool-title">🖼️ Image Analyzer</div>
+            <div class="tool-desc">Upload any image and let AI analyze it</div>
+          </div>
+          <button class="clear-chat" onclick="clearOutput('image-output');document.getElementById('image-preview').style.display='none';document.getElementById('img-name').textContent='';">Clear</button>
+        </div>
+
+        <div class="file-drop" id="img-drop" onclick="document.getElementById('img-file').click()" ondrop="handleImgDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+          <input type="file" id="img-file" accept="image/*" onchange="handleImgSelect(event)"/>
+          <span class="file-drop-icon">🖼️</span>
+          <p>Drop an image here, or click to browse</p>
+          <small>Supports PNG, JPG, JPEG, WEBP, GIF</small>
+          <div class="file-name" id="img-name"></div>
+        </div>
+
+        <img id="image-preview" src="" alt="Preview" style="display:none;max-height:250px;border-radius:var(--radius);border:1px solid var(--border);object-fit:contain;margin-top:8px;"/>
+
+        <select class="input" id="image-task" style="margin-top:8px;width:auto;">
+          <option value="Describe this image in detail">Describe Image</option>
+          <option value="Extract all text from this image">Extract Text (OCR)</option>
+          <option value="Identify objects and elements in this image">Identify Objects</option>
+          <option value="Analyze the mood and aesthetic of this image">Analyze Mood</option>
+          <option value="What problems or issues can you see in this image?">Find Issues</option>
+          <option value="Give me a creative story inspired by this image">Creative Story</option>
+          <option value="Analyze this image for any data, charts or graphs">Analyze Charts/Data</option>
+        </select>
+
+        <textarea class="input" id="image-question" placeholder="Or ask a specific question about the image..." rows="2" style="margin-top:8px;"></textarea>
+
+        <button class="btn btn-primary" id="image-btn" onclick="runImageAnalysis()" style="align-self:flex-start;margin-top:4px;">
+          Analyze Image
+        </button>
+        <div class="output-box markdown" id="image-output">
+          <span class="placeholder">Analysis will appear here...</span>
+        </div>
+      </div>
+
+    </div><!-- end tool-area -->
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/utils.js"></script>
+<script>
+  // ─── STATE ───────────────────────────────────────
+  let chatHistory = [];
+  let currentTool = 'home';
+  let uploadedFile = null;
+  let uploadedImageFile = null;
+  let activeTab = 'text';
+
+  // ─── TOOL NAVIGATION ─────────────────────────────
+  function showTool(tool) {
+    document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + tool).classList.add('active');
+    setActiveNav(tool);
+    currentTool = tool;
+    const titles = {
+      home: 'Welcome to NexusAI',
+      chat: '💬 AI Chat',
+      code: '💻 Code Assistant',
+      writer: '✍️ AI Writer',
+      translate: '🌐 Translator',
+      summarize: '📄 Summarizer',
+      image: '🖼️ Image Analyzer'
+    };
+    document.getElementById('topbar-title').textContent = titles[tool] || 'NexusAI';
+    closeSidebar();
+  }
+
+  // ─── SIDEBAR ──────────────────────────────────────
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('show');
+  }
+
+  // ─── CHAT ─────────────────────────────────────────
+  function handleChatKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+  }
+
+  async function sendChat() {
+    const input = document.getElementById('chat-input');
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    appendMessage('user', msg);
+    chatHistory.push({ role: 'user', content: msg });
+    input.value = '';
+    input.style.height = 'auto';
+
+    const sendBtn = document.getElementById('chat-send');
+    sendBtn.disabled = true;
+    sendBtn.textContent = '...';
+
+    const typingId = appendTyping();
+
+    try {
+      const system = `You are NexusAI, a helpful, smart and friendly AI assistant. You are part of a platform called NexusAI, built by Jamshaid, a 19-year-old entrepreneur from Pakistan. Be concise, helpful, and friendly. Format responses nicely with markdown when appropriate.`;
+      const reply = await callGeminiWithHistory(chatHistory, system);
+      chatHistory.push({ role: 'assistant', content: reply });
+      removeTyping(typingId);
+      appendMessage('assistant', reply);
+    } catch (err) {
+      removeTyping(typingId);
+      appendMessage('assistant', `❌ Error: ${err.message}`);
+      showToast(err.message, 'error');
+    }
+
+    sendBtn.disabled = false;
+    sendBtn.textContent = '➤';
+  }
+
+  function appendMessage(role, content) {
+    const container = document.getElementById('chat-messages');
+    const div = document.createElement('div');
+    div.className = `message ${role}`;
+    div.innerHTML = `
+      <div class="msg-avatar">${role === 'user' ? '👤' : '⚡'}</div>
+      <div class="msg-bubble markdown">${role === 'assistant' ? parseMarkdown(content) : escapeHtml(content)}</div>
+    `;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+    return div;
+  }
+
+  function escapeHtml(text) {
+    return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br/>');
+  }
+
+  function appendTyping() {
+    const container = document.getElementById('chat-messages');
+    const id = 'typing-' + Date.now();
+    const div = document.createElement('div');
+    div.className = 'message assistant';
+    div.id = id;
+    div.innerHTML = `<div class="msg-avatar">⚡</div><div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+    return id;
+  }
+
+  function removeTyping(id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  }
+
+  function clearChat() {
+    chatHistory = [];
+    document.getElementById('chat-messages').innerHTML = '';
+    showToast('Chat cleared', 'info');
+  }
+
+  // ─── CODE ─────────────────────────────────────────
+  async function runCode() {
+    const input = document.getElementById('code-input').value.trim();
+    if (!input) { showToast('Please enter a description or code', 'error'); return; }
+    const lang = document.getElementById('code-lang').value;
+    const task = document.getElementById('code-task').value;
+    const btn = document.getElementById('code-btn');
+    setLoading(btn, true);
+
+    const prompt = `${task} ${input}\n\nLanguage: ${lang}\n\nProvide clean, well-commented, production-ready code. Use markdown code blocks.`;
+    try {
+      const result = await callGemini(prompt, `You are an expert ${lang} developer. Write high-quality, clean code with proper comments and explanations.`);
+      showOutput('code-output', result);
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+    setLoading(btn, false, 'Generate Code');
+  }
+
+  // ─── WRITER ───────────────────────────────────────
+  async function runWriter() {
+    const input = document.getElementById('writer-input').value.trim();
+    if (!input) { showToast('Please describe what to write', 'error'); return; }
+    const type = document.getElementById('writer-type').value;
+    const tone = document.getElementById('writer-tone').value;
+    const btn = document.getElementById('writer-btn');
+    setLoading(btn, true);
+
+    const prompt = `Write a ${tone.toLowerCase()} ${type} about: ${input}\n\nMake it engaging, well-structured, and high quality. Use proper formatting with headings, paragraphs, and bullet points where appropriate.`;
+    try {
+      const result = await callGemini(prompt, `You are a professional content writer. Create high-quality, engaging content that is ready to publish.`);
+      showOutput('writer-output', result);
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+    setLoading(btn, false, 'Generate Content');
+  }
+
+  // ─── TRANSLATE ────────────────────────────────────
+  async function runTranslate() {
+    const input = document.getElementById('translate-input').value.trim();
+    if (!input) { showToast('Please enter text to translate', 'error'); return; }
+    const from = document.getElementById('from-lang').value;
+    const to = document.getElementById('to-lang').value;
+    const btn = document.getElementById('translate-btn');
+    setLoading(btn, true);
+
+    const prompt = `Translate the following text from ${from} to ${to}. Provide ONLY the translation, nothing else, no explanations:\n\n${input}`;
+    try {
+      const result = await callGemini(prompt);
+      const output = document.getElementById('translate-output');
+      output.className = 'output-box visible';
+      output.style.fontSize = '16px';
+      output.innerHTML = `<div style="margin-bottom:12px;"><span class="badge badge-cyan">${from} → ${to}</span></div><div style="color:var(--text);line-height:1.8;font-size:16px;">${escapeHtml(result)}</div><button class="btn btn-surface" onclick="copyToClipboard(${JSON.stringify(result)})" style="margin-top:16px;font-size:13px;padding:8px 16px;">📋 Copy Translation</button>`;
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+    setLoading(btn, false, 'Translate');
+  }
+
+  // ─── SUMMARIZE ────────────────────────────────────
+  function switchTab(tab) {
+    activeTab = tab;
+    document.getElementById('text-tab').style.display = tab === 'text' ? 'block' : 'none';
+    document.getElementById('pdf-tab').style.display = tab === 'pdf' ? 'block' : 'none';
+    document.getElementById('tab-text').className = tab === 'text' ? 'btn btn-surface' : 'btn btn-ghost';
+    document.getElementById('tab-pdf').className = tab === 'pdf' ? 'btn btn-surface' : 'btn btn-ghost';
+  }
+
+  function handleDrop(e) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('dragging');
+    const file = e.dataTransfer.files[0];
+    if (file) { uploadedFile = file; document.getElementById('file-name-display').textContent = '✅ ' + file.name; }
+  }
+  function handleDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('dragging'); }
+  function handleDragLeave(e) { e.currentTarget.classList.remove('dragging'); }
+  function handleFileSelect(e) {
+    const file = e.target.files[0];
+    if (file) { uploadedFile = file; document.getElementById('file-name-display').textContent = '✅ ' + file.name; }
+  }
+
+  async function runSummarize() {
+    const length = document.getElementById('summary-length').value;
+    const btn = document.getElementById('summarize-btn');
+    setLoading(btn, true);
+
+    try {
+      let result;
+      if (activeTab === 'text') {
+        const input = document.getElementById('summarize-input').value.trim();
+        if (!input) { showToast('Please paste some text', 'error'); setLoading(btn, false, 'Summarize'); return; }
+        const prompt = `Summarize the following text as a ${length}. Be clear and concise:\n\n${input}`;
+        result = await callGemini(prompt, 'You are an expert at summarizing content clearly and concisely.');
+      } else {
+        if (!uploadedFile) { showToast('Please upload a file', 'error'); setLoading(btn, false, 'Summarize'); return; }
+        const prompt = `Please summarize this document as a ${length}. Extract the key points and main ideas.`;
+        result = await callGeminiWithFile(prompt, uploadedFile);
+      }
+      showOutput('summarize-output', result);
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+    setLoading(btn, false, 'Summarize');
+  }
+
+  // ─── IMAGE ANALYSIS ───────────────────────────────
+  function handleImgDrop(e) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('dragging');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) { loadImagePreview(file); }
+  }
+  function handleImgSelect(e) {
+    const file = e.target.files[0];
+    if (file) loadImagePreview(file);
+  }
+  function loadImagePreview(file) {
+    uploadedImageFile = file;
+    document.getElementById('img-name').textContent = '✅ ' + file.name;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const preview = document.getElementById('image-preview');
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function runImageAnalysis() {
+    if (!uploadedImageFile) { showToast('Please upload an image first', 'error'); return; }
+    const task = document.getElementById('image-task').value;
+    const question = document.getElementById('image-question').value.trim();
+    const prompt = question || task;
+    const btn = document.getElementById('image-btn');
+    setLoading(btn, true);
+
+    try {
+      const result = await callGeminiWithFile(prompt, uploadedImageFile);
+      showOutput('image-output', result);
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+    setLoading(btn, false, 'Analyze Image');
+  }
+
+  // ─── HELPERS ──────────────────────────────────────
+  function showOutput(id, content) {
+    const el = document.getElementById(id);
+    el.className = 'output-box markdown visible';
+    el.innerHTML = parseMarkdown(content);
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function clearOutput(id) {
+    const el = document.getElementById(id);
+    el.className = 'output-box';
+    el.innerHTML = '<span class="placeholder">Output will appear here...</span>';
+    showToast('Cleared', 'info');
+  }
+
+  // ─── URL PARAMS ───────────────────────────────────
+  window.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const tool = params.get('tool');
+    if (tool) showTool(tool);
+
+    // Nav scroll
+    window.addEventListener('scroll', () => {}, { passive: true });
+  });
+</script>
+</body>
+</html>
